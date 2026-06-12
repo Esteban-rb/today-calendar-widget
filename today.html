@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today — Google Calendar (Notion)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body[data-theme="light"]{
+    --bg:#FAF9F6;--card:#FFFFFF;--border:#EEEBE3;--text:#3A3A38;--muted:#A29E94;
+    --rail:#ECEAE3;--chip-empty-bg:#F2F0EA;--chip-empty-text:#9A968C;
+    --pop-bg:#FFFFFF;--pop-border:#ECE9E1;--input-bg:#FFFFFF;--input-border:#E6E3DB;
+    --btn-bg:#F2F0EA;--btn-text:#5A574F;--accent:#7C9CB8;--tint:0.16;--shadow:rgba(60,55,40,0.06);
+  }
+  body[data-theme="dark"]{
+    --bg:#1C1C19;--card:#26251F;--border:#36352E;--text:#E5E2D9;--muted:#8E8A7F;
+    --rail:#36352E;--chip-empty-bg:#2E2D26;--chip-empty-text:#928E83;
+    --pop-bg:#2A2923;--pop-border:#3A392F;--input-bg:#232219;--input-border:#3A392F;
+    --btn-bg:#302F28;--btn-text:#CFCBC0;--accent:#8AB0CF;--tint:0.24;--shadow:rgba(0,0,0,0.30);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+  .head{display:flex;align-items:center;gap:10px;margin:2px 2px 16px}
+  .head .title{font-size:19px;font-weight:650;letter-spacing:.2px}
+  .head .date{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+  .iconbtn{border:1px solid var(--border);background:var(--card);color:var(--text);width:32px;height:32px;
+    border-radius:10px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .iconbtn:hover{filter:brightness(0.96)}
+  .addbtn{width:100%;border:1px dashed var(--border);background:transparent;color:var(--muted);border-radius:12px;
+    padding:10px;font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:16px}
+  .addbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;box-shadow:0 1px 3px var(--shadow)}
+  .form .frow{display:flex;gap:10px;margin-bottom:10px}
+  .form label{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+  .form input{width:100%;background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:9px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+  .form input:focus{outline:none;border-color:var(--accent)}
+  .form .col{flex:1}
+  .palette-inline{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .palette-inline .opt{width:22px;height:22px;border-radius:7px;cursor:pointer;border:2px solid transparent}
+  .palette-inline .opt.sel{border-color:var(--text)}
+  .form .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+  .btn{border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{background:var(--btn-bg);color:var(--btn-text)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .form .ferr{color:#C06A5E;font-size:12px;margin-top:8px;min-height:14px}
+  .timeline{position:relative}
+  .ev{position:relative;display:grid;grid-template-columns:62px 22px 1fr;margin-bottom:12px}
+  .ev .time{font-size:12px;color:var(--muted);font-weight:600;padding-top:16px;text-align:right;padding-right:8px;line-height:1.3}
+  .rail{position:relative;display:flex;justify-content:center}
+  .rail::before{content:"";position:absolute;top:0;bottom:-12px;left:50%;width:2px;background:var(--rail);transform:translateX(-50%)}
+  .ev:last-child .rail::before{bottom:50%}
+  .dot{position:relative;z-index:1;width:11px;height:11px;border-radius:50%;margin-top:17px;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--shadow)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 13px 12px;box-shadow:0 1px 2px var(--shadow);border-left-width:3px}
+  .card:hover{box-shadow:0 2px 8px var(--shadow)}
+  .card .summary{font-size:14.5px;font-weight:550;line-height:1.35}
+  .card .allday{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+  .tagrow{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap;position:relative}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px 3px 8px;border-radius:999px;border:1px solid transparent;cursor:pointer;user-select:none}
+  .chip:hover{filter:brightness(0.97)}
+  .chip .swatch{width:8px;height:8px;border-radius:50%}
+  .chip.empty{background:var(--chip-empty-bg);color:var(--chip-empty-text)}
+  .palette{position:absolute;top:100%;left:0;margin-top:6px;z-index:20;background:var(--pop-bg);border:1px solid var(--pop-border);border-radius:14px;padding:10px;box-shadow:0 6px 22px var(--shadow);display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:224px}
+  .palette .opt{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent;position:relative}
+  .palette .opt:hover{transform:scale(1.12)}
+  .palette .opt.sel{border-color:var(--text)}
+  .palette .opt.sel::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 0 2px rgba(0,0,0,.4)}
+  .msg{text-align:center;color:var(--muted);font-size:13.5px;padding:34px 10px;line-height:1.5}
+  .saving{font-size:11px;color:var(--muted);font-weight:600}
+  .err{color:#C06A5E}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:48px 16px;text-align:center}
+  .center p{color:var(--muted);font-size:13.5px;margin:0;line-height:1.5}
+  .skeleton{height:64px;border-radius:14px;background:linear-gradient(90deg,var(--border),var(--card),var(--border));background-size:200% 100%;animation:sh 1.3s infinite;margin-left:84px;margin-bottom:12px}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+  <div class="head">
+    <span class="title">⏰ Today</span>
+    <span class="date" id="date"></span>
+    <button class="iconbtn" id="theme" title="Modo oscuro/claro">🌙</button>
+  </div>
+  <div id="app"><div class="center"><p>Cargando…</p></div></div>
+</div>
+
+<!-- ====================================================================== -->
+<!--  CONFIGURACIÓN: pega aquí tu Client ID de Google (ver la guía).         -->
+<!-- ====================================================================== -->
+<script>
+  const CONFIG = {
+    CLIENT_ID: "PEGA_AQUI_TU_CLIENT_ID.apps.googleusercontent.com",
+    CALENDAR_ID: "primary",
+    TIMEZONE: "America/Bogota"
+  };
+</script>
+
+<script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()"></script>
+
+<script>
+const SCOPE = "https://www.googleapis.com/auth/calendar.events";
+const API = "https://www.googleapis.com/calendar/v3";
+const COLORS = {
+  "1":["Lavender","#7986CB"],"2":["Sage","#33B679"],"3":["Grape","#8E24AA"],
+  "4":["Flamingo","#E67C73"],"5":["Banana","#E8A800"],"6":["Tangerine","#F4511E"],
+  "7":["Peacock","#039BE5"],"8":["Graphite","#7C7C7C"],"9":["Blueberry","#3F51B5"],
+  "10":["Basil","#0B8043"],"11":["Tomato","#D50000"]
+};
+const DEFAULT_COLOR = "#8AB4D8";
+const TZ = CONFIG.TIMEZONE;
+
+let tokenClient = null, accessToken = null, tokenExp = 0, gisReady = false;
+let EVENTS = [], newColor = null;
+
+/* ---------- theme ---------- */
+function applyTheme(t){ document.body.setAttribute("data-theme",t);
+  document.getElementById("theme").textContent = t==="dark"?"☀️":"🌙";
+  try{localStorage.setItem("today-theme",t);}catch(e){} }
+document.getElementById("theme").onclick=()=>applyTheme(document.body.getAttribute("data-theme")==="dark"?"light":"dark");
+(function(){let t="light";try{t=localStorage.getItem("today-theme")||"light";}catch(e){}applyTheme(t);})();
+
+/* ---------- auth ---------- */
+function gisLoaded(){
+  gisReady = true;
+  if (CONFIG.CLIENT_ID.indexOf("PEGA_AQUI") === 0){ showConfigError(); return; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CONFIG.CLIENT_ID, scope: SCOPE,
+    callback: (resp) => {
+      if (resp.error){ showConnect("No se pudo autorizar: " + resp.error); return; }
+      accessToken = resp.access_token;
+      tokenExp = Date.now() + (resp.expires_in ? (resp.expires_in*1000 - 60000) : 3000000);
+      load();
+    }
+  });
+  showConnect();
+}
+function connect(){ if(!tokenClient) return; tokenClient.requestAccessToken({prompt: accessToken ? "" : "consent"}); }
+function tokenValid(){ return accessToken && Date.now() < tokenExp; }
+
+/* ---------- REST ---------- */
+async function api(path, opts){
+  opts = opts || {};
+  const r = await fetch(API + path, Object.assign({}, opts, {
+    headers: Object.assign({ "Authorization": "Bearer " + accessToken, "Content-Type": "application/json" }, opts.headers||{})
+  }));
+  if (r.status === 401){ accessToken = null; throw new Error("SESION"); }
+  if (!r.ok){ let t=""; try{t=(await r.json()).error.message;}catch(e){} throw new Error(t || ("HTTP "+r.status)); }
+  return r.status === 204 ? {} : r.json();
+}
+
+/* ---------- helpers ---------- */
+function tint(){ return parseFloat(getComputedStyle(document.body).getPropertyValue("--tint"))||0.16; }
+function hexToRgba(hex,a){const h=hex.replace("#","");const n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
+function fmtTime(ev){ if(ev.start&&ev.start.date&&!ev.start.dateTime)return null; const iso=ev.start&&ev.start.dateTime; if(!iso)return null;
+  return new Date(iso).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:TZ}); }
+function todayISO(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;}
+function dayBoundsUTC(){const n=new Date();const s=new Date(n.getFullYear(),n.getMonth(),n.getDate(),0,0,0);const e=new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,59);return {min:s.toISOString(),max:e.toISOString()};}
+function colorOf(ev){return (ev.colorId&&COLORS[ev.colorId])?COLORS[ev.colorId][1]:DEFAULT_COLOR;}
+
+/* ---------- screens ---------- */
+function showConfigError(){
+  document.getElementById("app").innerHTML =
+    '<div class="center"><p>⚠️ Falta configurar tu <b>Client ID</b> de Google.<br>Ábrelo en el archivo HTML y reemplaza <code>PEGA_AQUI_TU_CLIENT_ID…</code> siguiendo la guía.</p></div>';
+}
+function showConnect(error){
+  const app = document.getElementById("app");
+  app.innerHTML = '<div class="center">' +
+    (error ? '<p class="err">'+error+'</p>' : '<p>Conecta tu Google Calendar para ver y crear los eventos de hoy.</p>') +
+    '<button class="btn primary" id="connectbtn">Conectar con Google</button></div>';
+  document.getElementById("connectbtn").onclick = connect;
+}
+function shell(){
+  document.getElementById("app").innerHTML =
+    '<button class="addbtn" id="addbtn">+ Nuevo evento</button>' +
+    '<div class="form" id="form" style="display:none">' +
+      '<div class="frow"><div class="col"><label>Título</label><input id="f-title" type="text" placeholder="Ej. Deep Work Block" autocomplete="off"></div></div>' +
+      '<div class="frow"><div class="col"><label>Inicio</label><input id="f-start" type="time" value="09:00"></div>' +
+      '<div class="col"><label>Fin</label><input id="f-end" type="time" value="10:00"></div></div>' +
+      '<div class="frow"><div class="col"><label>Etiqueta (color)</label><div class="palette-inline" id="f-palette"></div></div></div>' +
+      '<div class="ferr" id="f-err"></div>' +
+      '<div class="actions"><button class="btn ghost" id="f-cancel">Cancelar</button><button class="btn primary" id="f-save">Crear evento</button></div>' +
+    '</div><div class="timeline" id="list"></div>';
+  wireForm();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const list = document.getElementById("list");
+  if(!EVENTS.length){ list.innerHTML='<div class="msg">No tienes eventos hoy.<br>Crea uno arriba o disfruta el espacio en blanco. ✨</div>'; return; }
+  list.innerHTML="";
+  EVENTS.forEach((ev,i)=>{
+    const color=colorOf(ev),time=fmtTime(ev);
+    const tagName=(ev.colorId&&COLORS[ev.colorId])?COLORS[ev.colorId][0]:null;
+    const row=document.createElement("div");row.className="ev";
+    const timeEl=document.createElement("div");timeEl.className="time";timeEl.innerHTML=time?time.replace(" ","<br>"):"";
+    const rail=document.createElement("div");rail.className="rail";
+    const dot=document.createElement("div");dot.className="dot";dot.style.background=color;rail.appendChild(dot);
+    const card=document.createElement("div");card.className="card";card.style.borderLeftColor=hexToRgba(color,0.55);
+    const sm=document.createElement("div");sm.className="summary";sm.textContent=ev.summary||"(sin título)";card.appendChild(sm);
+    if(!time){const ad=document.createElement("div");ad.className="allday";ad.textContent="Todo el día";card.appendChild(ad);}
+    const tagrow=document.createElement("div");tagrow.className="tagrow";
+    const chip=document.createElement("div");
+    if(tagName){chip.className="chip";chip.style.background=hexToRgba(color,tint());chip.style.color=color;chip.innerHTML=`<span class="swatch" style="background:${color}"></span>${tagName}`;}
+    else{chip.className="chip empty";chip.textContent="+ etiqueta";}
+    chip.onclick=(e)=>{e.stopPropagation();togglePalette(tagrow,ev,i);};
+    tagrow.appendChild(chip);
+    const sv=document.createElement("span");sv.className="saving";sv.id="saving-"+i;tagrow.appendChild(sv);
+    card.appendChild(tagrow);
+    row.appendChild(timeEl);row.appendChild(rail);row.appendChild(card);list.appendChild(row);
+  });
+}
+function closeAllPalettes(){document.querySelectorAll(".palette").forEach(p=>p.remove());}
+function togglePalette(tagrow,ev,i){
+  const ex=tagrow.querySelector(".palette");closeAllPalettes();if(ex)return;
+  const pal=document.createElement("div");pal.className="palette";
+  Object.keys(COLORS).forEach(cid=>{const[name,hex]=COLORS[cid];const opt=document.createElement("div");
+    opt.className="opt"+(ev.colorId===cid?" sel":"");opt.style.background=hex;opt.title=name;
+    opt.onclick=(e)=>{e.stopPropagation();applyColor(ev,i,cid);};pal.appendChild(opt);});
+  tagrow.appendChild(pal);
+}
+async function applyColor(ev,i,colorId){
+  closeAllPalettes();
+  const sv=document.getElementById("saving-"+i);if(sv)sv.textContent="Guardando…";
+  try{ await api(`/calendars/${encodeURIComponent(CONFIG.CALENDAR_ID)}/events/${ev.id}`,{method:"PATCH",body:JSON.stringify({colorId})});
+       EVENTS[i].colorId=colorId;render(); }
+  catch(err){ if(err.message==="SESION"){showConnect("Tu sesión expiró. Vuelve a conectar.");return;}
+       if(sv){sv.textContent="Error al guardar";sv.classList.add("err");} }
+}
+document.addEventListener("click",closeAllPalettes);
+
+/* ---------- create form ---------- */
+function buildFormPalette(){
+  const w=document.getElementById("f-palette");w.innerHTML="";
+  Object.keys(COLORS).forEach(cid=>{const[name,hex]=COLORS[cid];const opt=document.createElement("div");
+    opt.className="opt"+(newColor===cid?" sel":"");opt.style.background=hex;opt.title=name;
+    opt.onclick=()=>{newColor=(newColor===cid?null:cid);buildFormPalette();};w.appendChild(opt);});
+}
+function wireForm(){
+  const form=document.getElementById("form"),add=document.getElementById("addbtn");
+  add.onclick=()=>{form.style.display="block";add.style.display="none";newColor=null;buildFormPalette();document.getElementById("f-title").focus();};
+  document.getElementById("f-cancel").onclick=()=>{form.style.display="none";add.style.display="block";document.getElementById("f-err").textContent="";};
+  document.getElementById("f-save").onclick=async()=>{
+    const title=document.getElementById("f-title").value.trim();
+    const s=document.getElementById("f-start").value,e=document.getElementById("f-end").value;
+    const errEl=document.getElementById("f-err");errEl.textContent="";
+    if(!title){errEl.textContent="Ponle un título al evento.";return;}
+    if(!s||!e){errEl.textContent="Indica hora de inicio y fin.";return;}
+    if(e<=s){errEl.textContent="La hora de fin debe ser después del inicio.";return;}
+    const d=todayISO(),btn=document.getElementById("f-save");btn.disabled=true;btn.textContent="Creando…";
+    try{
+      const body={summary:title,start:{dateTime:`${d}T${s}:00`,timeZone:TZ},end:{dateTime:`${d}T${e}:00`,timeZone:TZ}};
+      if(newColor)body.colorId=newColor;
+      await api(`/calendars/${encodeURIComponent(CONFIG.CALENDAR_ID)}/events`,{method:"POST",body:JSON.stringify(body)});
+      form.style.display="none";add.style.display="block";document.getElementById("f-title").value="";
+      await load();
+    }catch(err){ if(err.message==="SESION"){showConnect("Tu sesión expiró. Vuelve a conectar.");return;}
+      errEl.textContent="No se pudo crear: "+(err.message||""); }
+    finally{btn.disabled=false;btn.textContent="Crear evento";}
+  };
+}
+
+/* ---------- load ---------- */
+async function load(){
+  if(!tokenValid()){ connect(); return; }
+  document.getElementById("date").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  if(!document.getElementById("list")){ shell(); }
+  document.getElementById("list").innerHTML='<div class="skeleton"></div><div class="skeleton"></div>';
+  try{
+    const b=dayBoundsUTC();
+    const q=`?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(b.min)}&timeMax=${encodeURIComponent(b.max)}&maxResults=50`;
+    const data=await api(`/calendars/${encodeURIComponent(CONFIG.CALENDAR_ID)}/events`+q);
+    EVENTS=(data&&data.items)?data.items.slice():[];
+    render();
+  }catch(err){
+    if(err.message==="SESION"){ showConnect("Tu sesión expiró. Vuelve a conectar."); return; }
+    if(!document.getElementById("list")) shell();
+    document.getElementById("list").innerHTML='<div class="msg err">No pude leer tu calendario.<br>'+(err.message||"")+'</div>';
+  }
+}
+</script>
+</body>
+</html>
